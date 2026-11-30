@@ -656,4 +656,30 @@ class Tests_Admin_WpListTable extends WP_UnitTestCase {
 		$this->assertSame( 'test-themes-list-table-nonce', $processor->get_attribute( 'nonce' ), 'The nonce attribute added via wp_inline_script_attributes was not printed.' );
 		$this->assertStringContainsString( 'theme_list_args =', $processor->get_modifiable_text(), 'The expected JavaScript variable was not printed.' );
 	}
+
+	/**
+	 * The bottom navigation is not rendered for an empty table unless a subclass opts in.
+	 *
+	 * @covers WP_List_Table::display_tablenav
+	 * @covers WP_List_Table::should_display_empty_bottom_tablenav
+	 *
+	 * @ticket 66845
+	 */
+	public function test_display_tablenav_omits_bottom_navigation_when_there_are_no_items() {
+		$display_tablenav = new ReflectionMethod( $this->list_table, 'display_tablenav' );
+		if ( PHP_VERSION_ID < 80100 ) {
+			$display_tablenav->setAccessible( true );
+		}
+
+		ob_start();
+		$display_tablenav->invoke( $this->list_table, 'bottom' );
+		$bottom = ob_get_clean();
+
+		ob_start();
+		$display_tablenav->invoke( $this->list_table, 'top' );
+		$top = ob_get_clean();
+
+		$this->assertSame( '', $bottom, 'An empty list table should not render the bottom navigation by default.' );
+		$this->assertStringContainsString( 'tablenav top', $top, 'The top navigation should still be rendered.' );
+	}
 }

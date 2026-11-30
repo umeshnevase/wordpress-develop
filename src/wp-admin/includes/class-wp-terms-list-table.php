@@ -160,6 +160,24 @@ class WP_Terms_List_Table extends WP_List_Table {
 	}
 
 	/**
+	 * Determines whether the bottom table navigation is rendered when there are no terms.
+	 *
+	 * Terms are added from this screen without reloading the page, so the bottom
+	 * navigation is rendered, hidden, for an empty table. It is revealed along with
+	 * the rest of the navigation when the first term is added.
+	 *
+	 * @since 7.3.0
+	 *
+	 * @see WP_List_Table::display_tablenav()
+	 * @see updateTableNavCount() in wp-admin/js/tags.js
+	 *
+	 * @return bool Always true.
+	 */
+	protected function should_display_empty_bottom_tablenav() {
+		return true;
+	}
+
+	/**
 	 * @return array
 	 */
 	protected function get_bulk_actions() {

@@ -150,6 +150,12 @@ jQuery( function($) {
 			$( 'p.search-box' ).hide();
 		} else {
 			$( '#the-list' ).find( 'tr.no-items' ).remove();
+
+			/*
+			 * The bottom navigation is rendered hidden when the table is empty on page
+			 * load, so it can be revealed here without a reload.
+			 */
+			$( '.tablenav.bottom' ).removeClass( 'hidden' );
 			$( '.tablenav > *' ).show();
 			$( 'p.search-box' ).show();
 		}

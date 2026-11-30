@@ -1701,23 +1701,42 @@ class WP_List_Table {
 	}
 
 	/**
+	 * Determines whether the bottom table navigation is rendered when there are no items.
+	 *
+	 * By default the bottom navigation is omitted from an empty table. List tables
+	 * that add items without reloading the page can return true to have it rendered,
+	 * hidden, so that scripts can reveal it once the first item is added.
+	 *
+	 * @since 7.3.0
+	 *
+	 * @return bool Whether to render a hidden bottom navigation when the table is empty.
+	 */
+	protected function should_display_empty_bottom_tablenav() {
+		return false;
+	}
+
+	/**
 	 * Generates the table navigation above or below the table.
 	 *
 	 * @since 3.1.0
+	 * @since 7.3.0 The bottom navigation is rendered, hidden, for an empty table
+	 *              if should_display_empty_bottom_tablenav() returns true.
 	 *
 	 * @param string $which The location of the navigation: Either 'top' or 'bottom'.
 	 *
 	 * @phpstan-param 'top'|'bottom' $which
 	 */
 	protected function display_tablenav( $which ) {
-		if ( 'bottom' === $which && ! $this->has_items() ) {
+		$is_empty_bottom = 'bottom' === $which && ! $this->has_items();
+
+		if ( $is_empty_bottom && ! $this->should_display_empty_bottom_tablenav() ) {
 			return;
 		}
 		if ( 'top' === $which ) {
 			wp_nonce_field( 'bulk-' . $this->_args['plural'] );
 		}
 		?>
-	<div class="tablenav <?php echo esc_attr( $which ); ?>">
+	<div class="tablenav <?php echo esc_attr( $which ); ?><?php echo $is_empty_bottom ? ' hidden' : ''; ?>">
 
 		<?php
 		$visibility = ' hidden';
