@@ -94,40 +94,6 @@ class Tests_Post extends WP_UnitTestCase {
 		$this->assertSame( array( 'Page 0', 'Page 1', 'Page 2', 'Page 3' ), $pages );
 	}
 
-	public function test_parse_post_content_remaining_single_page() {
-		global $multipage, $pages, $numpages;
-
-		$post_id = self::factory()->post->create(
-			array(
-				'post_content' => 'Page 0',
-			)
-		);
-		$post    = get_post( $post_id );
-		setup_postdata( $post );
-
-		$this->assertSame( 0, $multipage );
-		$this->assertCount( 1, $pages );
-		$this->assertSame( 1, $numpages );
-		$this->assertSame( array( 'Page 0' ), $pages );
-	}
-
-	public function test_parse_post_content_remaining_multi_page() {
-		global $multipage, $pages, $numpages;
-
-		$post_id = self::factory()->post->create(
-			array(
-				'post_content' => 'Page 0<!--nextpage-->Page 1<!--nextpage-->Page 2<!--nextpage-->Page 3',
-			)
-		);
-		$post    = get_post( $post_id );
-		setup_postdata( $post );
-
-		$this->assertSame( 1, $multipage );
-		$this->assertCount( 4, $pages );
-		$this->assertSame( 4, $numpages );
-		$this->assertSame( array( 'Page 0', 'Page 1', 'Page 2', 'Page 3' ), $pages );
-	}
-
 	/**
 	 * @ticket 16746
 	 */
