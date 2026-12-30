@@ -42,6 +42,8 @@
 					<!-- wp:column {"width":"75%","style":{"spacing":{"padding":{"bottom":"var:preset|spacing|60"}}}} -->
 					<div class="wp-block-column" style="padding-bottom:var(--wp--preset--spacing--60);flex-basis:75%">
 						<!-- wp:post-content {"layout":{"type":"default"}} /-->
+
+						<!-- wp:pattern {"slug":"twentytwentyfive/comments"} /-->
 					</div>
 					<!-- /wp:column -->
 					<!-- wp:column {"width":"25%"} -->
