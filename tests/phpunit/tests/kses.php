@@ -3179,4 +3179,158 @@ HTML;
 			remove_shortcode( 'kses_code_test' );
 		}
 	}
+
+	/**
+	 * Ensures every property of a family is allowed, with the same value checks as other properties.
+	 *
+	 * When adding a property to `safe_style_css`, add its shorthand, longhands and logical variants here.
+	 *
+	 * @dataProvider data_safecss_filter_attr_property_families
+	 *
+	 * @param string[] $properties CSS property names.
+	 */
+	public function test_safecss_filter_attr_allows_property_families( $properties ) {
+		foreach ( $properties as $property ) {
+			$this->assertSame( "$property: inherit", safecss_filter_attr( "$property: inherit" ), "$property should be allowed." );
+			$this->assertSame( '', safecss_filter_attr( "$property: expression(alert(1))" ), "$property should not allow unsupported functions." );
+		}
+	}
+
+	/**
+	 * Data provider for test_safecss_filter_attr_allows_property_families().
+	 *
+	 * @return array[]
+	 */
+	public static function data_safecss_filter_attr_property_families() {
+		return array(
+			'background'         => array(
+				array(
+					'background-origin',
+					'background-position-x',
+					'background-position-y',
+				),
+			),
+			'logical border'     => array(
+				array(
+					'border-block',
+					'border-block-color',
+					'border-block-style',
+					'border-block-width',
+					'border-block-start',
+					'border-block-start-color',
+					'border-block-start-style',
+					'border-block-start-width',
+					'border-block-end',
+					'border-block-end-color',
+					'border-block-end-style',
+					'border-block-end-width',
+					'border-inline',
+					'border-inline-color',
+					'border-inline-style',
+					'border-inline-width',
+					'border-inline-start',
+					'border-inline-start-color',
+					'border-inline-start-style',
+					'border-inline-start-width',
+					'border-inline-end',
+					'border-inline-end-color',
+					'border-inline-end-style',
+					'border-inline-end-width',
+					'border-start-start-radius',
+					'border-start-end-radius',
+					'border-end-start-radius',
+					'border-end-end-radius',
+				),
+			),
+			'column rule'        => array(
+				array(
+					'column-rule-color',
+					'column-rule-style',
+					'column-rule-width',
+				),
+			),
+			'text'               => array(
+				array(
+					'text-decoration-line',
+					'text-underline-position',
+					'text-overflow',
+					'overflow-wrap',
+					'word-wrap',
+					'word-break',
+				),
+			),
+			'logical size'       => array(
+				array(
+					'block-size',
+					'min-block-size',
+					'max-block-size',
+					'inline-size',
+					'min-inline-size',
+					'max-inline-size',
+				),
+			),
+			'spacing shorthand'  => array(
+				array(
+					'margin-block',
+					'margin-inline',
+					'padding-block',
+					'padding-inline',
+				),
+			),
+			'flex and alignment' => array(
+				array(
+					'order',
+					'place-content',
+					'place-items',
+					'place-self',
+				),
+			),
+			'grid'               => array(
+				array(
+					'grid-area',
+					'grid-template-areas',
+					'grid-auto-flow',
+				),
+			),
+			'list style'         => array(
+				array(
+					'list-style',
+					'list-style-position',
+				),
+			),
+		);
+	}
+
+	/**
+	 * Ensures quoted grid area names are kept.
+	 */
+	public function test_safecss_filter_attr_allows_grid_template_areas_strings() {
+		$css = "grid-template-areas: 'head head' 'nav main';grid-area: head";
+
+		$this->assertSame( $css, safecss_filter_attr( $css ) );
+	}
+
+	/**
+	 * Ensures `list-style-image` only allows URLs with a safe protocol.
+	 */
+	public function test_safecss_filter_attr_checks_list_style_image_protocol() {
+		$this->assertSame( 'list-style-image: url(https://example.com/a.png)', safecss_filter_attr( 'list-style-image: url(https://example.com/a.png)' ) );
+		$this->assertSame( '', safecss_filter_attr( 'list-style-image: url(javascript:alert(1))' ) );
+	}
+
+	/**
+	 * Ensures these styles are kept when a user without `unfiltered_html` saves a post.
+	 */
+	public function test_property_family_styles_are_kept_when_author_saves_post() {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'author' ) ) );
+		kses_init();
+
+		$content = '<div style="inline-size:50%;margin-inline:auto">'
+			. '<p style="text-overflow:ellipsis;border-inline-start:4px solid #000">Plan</p>'
+			. '</div>';
+
+		$post_id = self::factory()->post->create( array( 'post_content' => $content ) );
+
+		$this->assertSame( $content, get_post( $post_id )->post_content );
+	}
 }
